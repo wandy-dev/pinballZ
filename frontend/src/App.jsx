@@ -11,7 +11,6 @@ function App() {
   const [virtualTables, setVirtualTables] = useState([]);
   const [name, setName] = useState('');
   const [currentTable, setCurrentTable] = useState(0);
-  const [tableDirectory, setTableDirectory] = useState(null);
 
   const handleNext = () => {
     setCurrentTable((prevIndex) => {
@@ -30,7 +29,7 @@ function App() {
   };
 
   const handleSelect = () => {
-    LaunchTable(tableDirectory, virtualTables[currentTable]);
+    LaunchTable(virtualTables[currentTable]);
   };
 
   useEffect(() => {
@@ -56,13 +55,12 @@ function App() {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [currentTable, virtualTables, tableDirectory]);
+  }, [currentTable, virtualTables]);
 
   const handleSelectDirectory = async () => {
     try {
       const directory = await SetTablesDirectory();
       if (directory) {
-        setTableDirectory(directory);
         const tables = await ListVPXFiles(directory)
         if (tables) {
           setVirtualTables(tables);
@@ -76,7 +74,6 @@ function App() {
   return (
     <div id="App">
     <h1>{virtualTables[currentTable]}</h1>
-    <p>Current Index: {currentTable}</p>
     <button onClick={handleSelectDirectory}>Choose Directory</button>
     </div>
   )

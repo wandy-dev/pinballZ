@@ -5,9 +5,10 @@ import (
 	"fmt"
 	"log"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
-	"io/ioutil"
+	"os"
 	"os/exec"
 	"strings"
+	"path/filepath"
 )
 
 // App struct
@@ -38,26 +39,28 @@ func (a *App) SetTablesDirectory() string {
 }
 
 func (a *App) ListVPXFiles(directory string) []string {
-	items, _ := ioutil.ReadDir(directory)
 	var result []string
-	for _, item := range items {
-		if item.IsDir() {
-		} else {
-			// handle file there
-			if strings.Contains(item.Name(), "vpx") {
-				result = append(result, item.Name())
+	err := filepath.Walk(directory,
+		func(path string, file os.FileInfo, err error) error {
+			if err != nil {
+				return err
 			}
-		}
+			if strings.HasSuffix(strings.ToLower(path), ".vpx") {
+				result = append(result, path)
+			}
+			return nil
+		})
+	if err != nil {
+		log.Fatal(err)
 	}
 	return result
 }
 
-func (a *App) LaunchTable(directory string, table string) string {
-	table_path := directory + "/" + table
-	cmd := exec.Command("VPinballX_GL", "-play", table_path)
+func (a *App) LaunchTable(path string) string {
+	cmd := exec.Command("VPinballX_GL", "-play", path)
 	err := cmd.Run()
 	if err != nil {
-		log.Fatalf("table path: %s\n", err)
+		log.Fatalf("table path: %s\n", path)
 	}
 	return "ok"
 }
