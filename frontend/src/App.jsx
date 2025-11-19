@@ -57,7 +57,11 @@ function App() {
     };
   }, [currentTable, virtualTables]);
 
-  const handleSelectDirectory = async () => {
+  useEffect(() => {
+    handleSetDirectory()
+  },[])
+
+  const handleSetDirectory = async () => {
     try {
       const directory = await SetTablesDirectory();
       if (directory) {
@@ -74,7 +78,7 @@ function App() {
   return (
     <div id="App">
     <h1>{virtualTables[currentTable]}</h1>
-    <button onClick={handleSelectDirectory}>Choose Directory</button>
+    <button onClick={handleSetDirectory}>Choose Directory</button>
     </div>
   )
 }

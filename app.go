@@ -24,17 +24,28 @@ func NewApp() *App {
 // startup is called when the app starts. The context is saved
 // so we can call the runtime methods
 func (a *App) startup(ctx context.Context) {
+	ConfigInitialize()
 	a.ctx = ctx
 }
 
 func (a *App) SetTablesDirectory() string {
-	selection, err := runtime.OpenDirectoryDialog(a.ctx, runtime.OpenDialogOptions{
-		Title: "Choose your vpx table directory",
-		ShowHiddenFiles: false,
-	})
-	if err != nil {
-		fmt.Print("oops")
+	configInitialized := ConfigInitialized()
+	var selection string
+	var err error
+	if configInitialized {
+		selection = ConfigReadString("tablesdirectory")
+	} else {
+		selection, err = runtime.OpenDirectoryDialog(a.ctx, runtime.OpenDialogOptions{
+			Title: "Choose your vpx table directory",
+			ShowHiddenFiles: false,
+		})
+		ConfigInitialize()
+		ConfigWriteString("tablesdirectory", selection)
+		if err != nil {
+			fmt.Print("oops")
+		}
 	}
+	fmt.Print(selection)
 	return selection
 }
 
@@ -57,7 +68,7 @@ func (a *App) ListVPXFiles(directory string) []string {
 }
 
 func (a *App) LaunchTable(path string) string {
-	cmd := exec.Command("VPinballX_GL", "-play", path)
+	cmd := exec.Command("/home/deck/.local/bin/vpinball/VPinballX_GL", "-play", path)
 	err := cmd.Run()
 	if err != nil {
 		log.Fatalf("table path: %s\n", path)
